@@ -12,7 +12,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android licenses
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
@@ -34,4 +37,51 @@ jobs:
           done
           test -f $P/assets/index.html
           cat > proj/settings.gradle <<"G"
-          pluginManagement { repositories { google(); mavenCentral(); gradleP
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "PicResizer"
+          include ":app"
+          G
+          cat > proj/build.gradle <<"G"
+          plugins {
+            id "com.android.application" version "8.5.2" apply false
+            id "org.jetbrains.kotlin.android" version "1.9.24" apply false
+          }
+          G
+          cat > proj/gradle.properties <<"G"
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          G
+          cat > proj/app/build.gradle <<"G"
+          plugins {
+            id "com.android.application"
+            id "org.jetbrains.kotlin.android"
+          }
+          android {
+            namespace "com.shehzadeditpics.app"
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.shehzadeditpics.app"
+              minSdk 24
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+            kotlinOptions { jvmTarget = "17" }
+          }
+          dependencies {
+            implementation "androidx.core:core-ktx:1.13.1"
+            implementation "androidx.activity:activity-ktx:1.9.2"
+            implementation "androidx.webkit:webkit:1.11.0"
+          }
+          G
+      - name: Build
+        run: cd proj && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PicResizerPro-APK
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
