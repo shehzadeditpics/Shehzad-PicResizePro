@@ -1,0 +1,37 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Assemble project
+        run: |
+          set -e
+          P=proj/app/src/main
+          mkdir -p $P/java/com/shehzadeditpics/app $P/res/values $P/res/drawable $P/assets
+          cp MainActivity.kt $P/java/com/shehzadeditpics/app/
+          cp AndroidManifest.xml $P/
+          cp strings.xml $P/res/values/
+          cp app_icon.png $P/res/drawable/
+          [ -d web ] && cp -r web/. $P/assets/ || true
+          for f in *; do
+            case "$f" in
+              MainActivity.kt|AndroidManifest.xml|strings.xml|app_icon.png|README*|proj|web) ;;
+              *) [ -f "$f" ] && cp "$f" $P/assets/ ;;
+            esac
+          done
+          test -f $P/assets/index.html
+          cat > proj/settings.gradle <<"G"
+          pluginManagement { repositories { google(); mavenCentral(); gradleP
