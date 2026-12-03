@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AmeesevoL</string>
-    <string name="website_url">https://shehzadeditpics.github.io/index.html</string>
-    <string name="about_text">Version %1$s\n\nAbout Shehzad Hassan\n\nI am a web developer and programmer specializing in creating responsive, dynamic websites and practical mobile applications. Focused on clean functionality, smooth user experience, and reliable performance, I build tools that solve everyday problems simply and effectively.</string>
+    <string name="app_name">Amees</string>
+    <string name="website_uri">https://shehzadeditpics.github.io/index.html</string>
+    <string name="about_text">Version 1.0\n\nAbout Shehzad Hassan\n\nI am a web developer and programmer specializing in creating responsive, dynamic websites and practical mobile applications. Focused on clean functionality, smooth user experience, and reliable performance, I build tools that solve everyday problems simply and effectively.\n\nConnect &amp; Contact:\nContact: +923414006433\nWhatsApp: +923356344646\nFacebook: https://www.facebook.com/share/18kQTpkqhE/</string>
 </resources>
